@@ -72,7 +72,7 @@ class Glossary:
         self._term_category: dict[str, str] = {}
 
         # Try loading from pre-built JSON first, fall back to CSV
-        json_path = Path(__file__).parent.parent.parent / "resources" / f"glossary_{source_lang}_{target_lang}.json"
+        json_path = get_resource_path("resources") / f"glossary_{source_lang}_{target_lang}.json"
         if json_path.exists():
             self._load_json(json_path)
         elif target_lang == "so":

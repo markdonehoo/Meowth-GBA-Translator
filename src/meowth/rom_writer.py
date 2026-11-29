@@ -438,16 +438,11 @@ class RomWriter:
                 self._write_in_place_v2(rom, address, encoded, original_length)
                 stats["in_place"] += 1
             else:
-                # Text is too long - search for pointers to enable relocation
-                found_pointers = self._search_pointers(rom, address)
-                if found_pointers:
-                    # Found pointers - use relocation instead of truncation
-                    self._write_relocated(rom, encoded, found_pointers)
-                    stats["relocated"] += 1
-                else:
-                    # No pointers found - truncate as last resort
-                    truncated = self._truncate_encoded(encoded, actual_text_len)
-                    self._write_in_place_v2(rom, address, truncated, original_length)
-                    stats["in_place"] += 1
+                # Text is too long and HMA didn't provide pointers.
+                # Do NOT search for pointers blindly, as it corrupts ARM code.
+                # Truncate to fit original slot.
+                truncated = self._truncate_encoded(encoded, actual_text_len)
+                self._write_in_place_v2(rom, address, truncated, original_length)
+                stats["in_place"] += 1
         else:
             stats["skipped"] += 1
